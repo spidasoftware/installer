@@ -29,14 +29,12 @@ mongodbTag="latest"
 redisTag="latest"
 apacheTag="latest"
 proxyTag="latest"
-rvTag="latest"
 MIN_TAG_PASSED=false
 POSTGRESQL_TAG_PASSED=false
 MONGODB_TAG_PASSED=false
 REDIS_TAG_PASSED=false
 APACHE_TAG_PASSED=false
 PROXY_TAG_PASSED=false
-RV_TAG_PASSED=false
 defaultApacheApp=""
 sendgridApiKey=""
 alertEmail=""
@@ -61,7 +59,6 @@ function parseCommandLineArguments() {
           --redistag)           redisTag="$2"; REDIS_TAG_PASSED=true; shift;;
           --apachetag)          apacheTag="$2"; APACHE_TAG_PASSED=true; shift;;
           --proxytag)           proxyTag="$2"; PROXY_TAG_PASSED=true; shift;;
-          --rvtag)              rvTag="$2"; RV_TAG_PASSED=true; shift;;
           --serverroot)         serverRoot="$2"; shift;;
           --username)           dockerUsername="$2"; shift;;
           --password)           dockerPassword="$2"; shift;;
@@ -96,7 +93,6 @@ function parseCommandLineArguments() {
                   --redistag            docker redis tag to deploy (defaults to latest)
                   --apachetag           docker apache tag to deploy (defaults to latest)
                   --proxytag            docker proxy tag to deploy (defaults to latest)
-                  --rvtag               docker results viewer tag to deploy (defaults to latest)
                   --username            dockerhub username (will prompt for username if argument is not passed)
                   --password            dockerhub password (will prompt for password if argument is not passed)
                   --serverroot          server root that you will navigate to view the application (ex: min.com)
@@ -407,12 +403,6 @@ LICENSE_OFFLINE_MODE=false
 PRODUCT_ID=3337" >> $proxyEnvFile
     fi
 
-    echo "results-viewer:
-  image: bentleysystemsinc/spida-results-viewer:$rvTag
-  restart: always
-  links:
-    - spidamin" >> $dockerComposeFile
-
     echo "apache:
   image: bentleysystemsinc/spida-apache:$apacheTag
   restart: always
@@ -475,10 +465,6 @@ function updateDockerComposeFile() {
   if [ $PROXY_TAG_PASSED = true ]; then
     sed -i "s/\(bentleysystemsinc\|spidasoftware\)\/\(spida-\)\?proxy:\S*$/bentleysystemsinc\/spida-proxy:${proxyTag}/" $dockerComposeFile
   fi
-  if [ $RV_TAG_PASSED = true ]; then
-    sed -i "s/\(bentleysystemsinc\|spidasoftware\)\/\(spida-\)\?results-viewer:\S*$/bentleysystemsinc\/spida-results-viewer:${rvTag}/" $dockerComposeFile
-  fi
-
   POSTGRES_HOSTNAME="postgresql.${HOST_MACHINE_HOST_NAME}"
   if [[ "$serverRoot" != "" ]]; then
     POSTGRES_HOSTNAME="postgresql.${serverRoot}"
