@@ -57,6 +57,22 @@ Argument            | Description
 --email             | dockerhub email (will prompt for email if argument is not passed)
 --password          | dockerhub password (will prompt for email if argument is not passed)
 
+Removing the standalone results viewer
+--------------------------------------
+
+New installs use the results viewer embedded in ProjectManager. Existing Compose
+files are not changed automatically. After upgrading to a min image that includes
+the embedded viewer, remove the old container while its service is still defined:
+
+```
+sudo docker-compose -f /etc/spida/docker-compose.yml stop results-viewer
+sudo docker-compose -f /etc/spida/docker-compose.yml rm --force results-viewer
+```
+
+Use the actual Compose file path if different. Back up the file, then remove the
+`results-viewer` service and any links to it from other services. Apply the
+updated Compose configuration using your normal deployment procedure.
+
 Docker Compose
 --------------
 
